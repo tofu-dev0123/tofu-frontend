@@ -1,45 +1,74 @@
-import Image from 'next/image';
-import Link from 'next/link';
+'use client';
 
-const SHELFIE_URL = 'https://shelfie.jp/users/tofu0123';
+import { useState } from 'react';
+import BookList from './BookList';
+import type { BookListResponse } from '@/types/api/public/books';
 
-function BooksMain() {
+type TabKey = 'recent' | 'recommended';
+
+const TABS: { key: TabKey; label: string; emptyMessage: string }[] = [
+  {
+    key: 'recent',
+    label: '最近読んだ書籍',
+    emptyMessage: '登録された書籍はまだありません。',
+  },
+  {
+    key: 'recommended',
+    label: 'おすすめ書籍',
+    emptyMessage: 'おすすめ書籍はまだありません。',
+  },
+];
+
+type Props = BookListResponse;
+
+function BooksMain({ recent, recommended }: Props) {
+  const [activeTab, setActiveTab] = useState<TabKey>('recent');
+  const books = { recent, recommended };
+  const current = TABS.find((tab) => tab.key === activeTab) ?? TABS[0];
+
   return (
-    <div className="w-full flex flex-col items-center justify-center lg:mb-[40vh]">
+    <div className="min-h-[70vh] w-full max-w-[880px] mx-auto flex flex-col">
       <h1 className="text-2xl lg:text-4xl font-bold text-center font-sub-logo">
         Books
       </h1>
-      <Link
-        href={SHELFIE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="my-12 opacity-85 hover:opacity-100 transition-opacity duration-300"
+      <div
+        role="tablist"
+        aria-label="書籍の一覧"
+        className="flex justify-center gap-8 mt-8 mb-10 border-b border-gray-200"
       >
-        {/* 影とデバイスフレームは画像に焼き込み済み */}
-        <Image
-          src="/books/shelfie-desktop.webp"
-          alt="Shelfie の公開本棚"
-          width={1200}
-          height={660}
-          unoptimized
-          className="hidden lg:block w-140 h-auto"
+        {TABS.map((tab) => {
+          const selected = tab.key === activeTab;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              id={`books-tab-${tab.key}`}
+              aria-selected={selected}
+              aria-controls="books-panel"
+              onClick={() => setActiveTab(tab.key)}
+              className={`-mb-px cursor-pointer border-b-2 px-1 py-2 text-sm font-sub-logo tracking-[0.02em] transition-colors duration-200 ${
+                selected
+                  ? 'border-[#252525] font-bold text-[#252525]'
+                  : 'border-transparent text-gray-500 hover:text-[#252525]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        role="tabpanel"
+        id="books-panel"
+        aria-labelledby={`books-tab-${activeTab}`}
+      >
+        <BookList
+          key={activeTab}
+          books={books[activeTab]}
+          emptyMessage={current.emptyMessage}
         />
-        <Image
-          src="/books/shelfie-mobile.webp"
-          alt="Shelfie の公開本棚"
-          width={800}
-          height={1500}
-          unoptimized
-          className="lg:hidden w-65 h-auto"
-        />
-        <p className="mt-3 text-center lg:text-lg font-sub-logo tracking-[0.02em]">
-          Shelfie
-          <span className="ml-1 text-xs align-text-top text-gray-500">↗</span>
-        </p>
-      </Link>
-      <p className="text-[0.6rem] lg:text-xs font-sub-logo tracking-[0.02em]">
-        読書記録は Shelfie の公開本棚で公開しています。
-      </p>
+      </div>
     </div>
   );
 }

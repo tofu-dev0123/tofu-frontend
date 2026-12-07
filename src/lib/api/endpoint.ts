@@ -10,4 +10,7 @@ export const API_ENDPOINTS = {
   products: {
     get: '/products',
   },
+  books: {
+    get: '/books',
+  },
 };

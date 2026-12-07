@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Books — Mock</title>
     <style>
-      /* 現行サイト準拠のトークン（配色・フォント・ボーダーは変更しない） */
       :root {
         --fg: #252525;
-        --muted: #6b7280; /* gray-500 */
-        --border: #e5e7eb; /* gray-200 */
+        --muted: #6b7280;
+        --border: #e5e7eb;
         --bg: #ffffff;
       }
       * {
@@ -30,116 +29,395 @@
         letter-spacing: 0.02em;
         -webkit-font-smoothing: antialiased;
       }
-      .page {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 40px 8px 80px;
-      }
 
-      /* Contact 流儀（中央寄せ・h1 + 外部リンク1本）を踏襲 */
-      .wrap {
-        width: 100%;
+      /* モック操作用パネル（本番には無い） */
+      .ctrl {
+        position: sticky;
+        top: 0;
+        z-index: 10;
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 12px;
+        background: #fef9c3;
+        border-bottom: 1px solid #fde68a;
+        font-size: 12px;
+      }
+      .ctrl label {
+        display: flex;
+        gap: 4px;
         align-items: center;
       }
-      h1.title {
-        font-size: 36px;
-        font-weight: 700;
-        text-align: center;
+
+      .frame {
+        margin: 0 auto;
+        transition: max-width 0.2s;
+      }
+      .frame.mobile {
+        max-width: 390px;
+        border-inline: 1px dashed var(--border);
       }
 
-      /* 紹介画像と名前をひとつのリンクに包む。hover は Contact と同じ opacity 遷移 */
-      .shot {
-        display: block;
-        text-decoration: none;
+      .page {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+        min-height: 70vh;
+      }
+      /* タブ：下線で選択中を示す */
+      .tabs {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        margin: 0 0 40px;
+        border-bottom: 1px solid var(--border);
+      }
+      .tab {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px 4px;
+        font: inherit;
+        font-size: 14px;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        transition: color 0.2s;
+      }
+      .tab:hover {
         color: var(--fg);
-        margin: 48px 0 36px;
-        opacity: 0.85;
-        transition: opacity 0.3s;
       }
-      .shot:hover {
+      .tab[aria-selected='true'] {
+        color: var(--fg);
+        font-weight: 700;
+        border-bottom-color: var(--fg);
+      }
+
+      /* 縦並び・交互配置（ジグザグ） */
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 120px;
+        padding-top: 16px;
+      }
+      .book {
+        display: grid;
+        grid-template-columns: 5fr 6fr;
+        align-items: center;
+        gap: 64px;
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .book.shown {
         opacity: 1;
+        transform: none;
       }
-      .shot img {
-        display: block;
-        width: 100%;
-        height: auto;
+      /* 偶数番目は表紙を右に */
+      .book:nth-child(even) {
+        grid-template-columns: 6fr 5fr;
       }
-      /* 影はデバイスフレームごと画像に焼き込み済み。CSS では付けない */
-      .caption {
-        margin-top: 12px;
-        text-align: center;
-        font-size: 18px;
+      .book:nth-child(even) .cover-wrap {
+        order: 2;
       }
-      .caption .arrow {
+      .book:nth-child(even) .body {
+        text-align: right;
+        align-items: flex-end;
+      }
+      .cover-wrap {
+        position: relative;
+        display: flex;
+        justify-content: center;
+      }
+      /* 表紙の背後に淡い面を敷いて奥行きを出す */
+      .cover-wrap::before {
+        content: '';
+        position: absolute;
+        inset: 12% -4% -6% 18%;
+        background: #f3f4f6;
+        z-index: 0;
+      }
+      .book:nth-child(even) .cover-wrap::before {
+        inset: 12% 18% -6% -4%;
+      }
+      .cover {
+        position: relative;
+        z-index: 1;
+        aspect-ratio: 2 / 3;
+        width: min(100%, 300px);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.06),
+          0 24px 48px -12px rgba(0, 0, 0, 0.28);
+        transition: transform 0.4s ease;
+      }
+      .book:hover .cover {
+        transform: translateY(-6px) rotate(-1deg);
+      }
+      .book:nth-child(even):hover .cover {
+        transform: translateY(-6px) rotate(1deg);
+      }
+      .cover.img {
+        display: flex;
+        align-items: flex-end;
+        padding: 16px;
+        color: #fff;
         font-size: 12px;
-        margin-left: 4px;
-        vertical-align: 2px;
+        font-weight: 700;
+        border-radius: 2px 6px 6px 2px;
+        background-image: linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.25) 0,
+          rgba(255, 255, 255, 0.08) 3%,
+          transparent 6%
+        );
+      }
+      /* 表紙未登録時のプレースホルダ */
+      .cover.none {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #fafafa;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+        line-height: 1.7;
+      }
+      .body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .book h3 {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.45;
+      }
+      .author {
+        font-size: 13px;
         color: var(--muted);
       }
-      .note {
-        font-size: 12px;
-        text-align: center;
-        line-height: 1.9;
+      .rule {
+        width: 40px;
+        height: 1px;
+        background: var(--fg);
+        margin: 4px 0;
+      }
+      .comment {
+        font-size: 14px;
+        line-height: 2;
+        max-width: 32em;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .book:nth-child(even) .tags {
+        justify-content: flex-end;
+      }
+      .tags span {
+        font-size: 11px;
+        padding: 2px 10px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
       }
 
-      /* 1024px（Tailwind lg / useIsMobile と同じ境界）で画像を差し替える */
-      .shot-desktop {
-        display: none;
+      /* モバイル：表紙を上、本文を下。交互は表紙の寄せで表現 */
+      .mobile .list {
+        gap: 72px;
       }
-      .shot-mobile {
-        width: 260px;
-        max-width: 100%;
+      .mobile .book,
+      .mobile .book:nth-child(even) {
+        grid-template-columns: 1fr;
+        gap: 28px;
       }
-      @media (min-width: 1024px) {
-        .shot-desktop {
-          display: block;
-          width: 560px;
-          max-width: 100%;
+      .mobile .book:nth-child(even) .cover-wrap {
+        order: 0;
+      }
+      .mobile .cover {
+        width: 62%;
+      }
+      .mobile .cover-wrap {
+        justify-content: flex-start;
+      }
+      .mobile .book:nth-child(even) .cover-wrap {
+        justify-content: flex-end;
+      }
+      .mobile .book h3 {
+        font-size: 19px;
+      }
+      .mobile .comment {
+        font-size: 13px;
+      }
+      @media (max-width: 1023px) {
+        .list {
+          gap: 72px;
         }
-        .shot-mobile {
-          display: none;
+        .book,
+        .book:nth-child(even) {
+          grid-template-columns: 1fr;
+          gap: 28px;
         }
+        .book:nth-child(even) .cover-wrap {
+          order: 0;
+        }
+        .cover {
+          width: 62%;
+        }
+        .cover-wrap {
+          justify-content: flex-start;
+        }
+        .book:nth-child(even) .cover-wrap {
+          justify-content: flex-end;
+        }
+      }
+      .empty {
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+        padding: 80px 0;
       }
     </style>
   </head>
   <body>
-    <div class="page">
-      <div class="wrap">
-        <h1 class="title">Books</h1>
+    <div class="ctrl">
+      <strong>モック操作</strong>
+      <label
+        >状態
+        <select id="state">
+          <option value="normal">通常</option>
+          <option value="nocover">表紙なしあり</option>
+          <option value="empty">0件</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="mobile" /> モバイル幅（390px）</label>
+      <span style="color: #92400e"
+        >※ヘッダー・サイドバーは既存の FeatureShell のまま（省略）</span
+      >
+    </div>
 
-        <!-- 導線は外部リンク1本のみ。target="_blank" / rel="noopener noreferrer" -->
-        <a
-          class="shot shot-desktop"
-          href="https://shelfie.jp/users/tofu0123"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <!-- PC: ブラウザウィンドウ + iPhone の合成（public/books/shelfie-desktop.webp） -->
-          <img
-            src="../../public/books/shelfie-desktop.webp"
-            alt="Shelfie の公開本棚"
-          />
-          <p class="caption">Shelfie<span class="arrow">↗</span></p>
-        </a>
-
-        <a
-          class="shot shot-mobile"
-          href="https://shelfie.jp/users/tofu0123"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <!-- モバイル: iPhone 単体（public/books/shelfie-mobile.webp） -->
-          <img
-            src="../../public/books/shelfie-mobile.webp"
-            alt="Shelfie の公開本棚"
-          />
-          <p class="caption">Shelfie<span class="arrow">↗</span></p>
-        </a>
-
-        <p class="note">読書記録は Shelfie の公開本棚で公開しています。</p>
+    <div class="frame" id="frame">
+      <div class="page">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="recent" aria-selected="true">
+            最近読んだ書籍
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            data-tab="recommended"
+            aria-selected="false"
+          >
+            おすすめ書籍
+          </button>
+        </div>
+        <div id="list"></div>
       </div>
     </div>
+
+    <script>
+      const colors = [
+        '#334155',
+        '#7c2d12',
+        '#14532d',
+        '#1e3a8a',
+        '#581c87',
+        '#713f12',
+        '#0f766e',
+        '#9f1239',
+      ];
+      const tagsPool = [
+        ['TypeScript'],
+        ['Python', 'FastAPI'],
+        ['設計'],
+        ['React', 'Next.js'],
+        ['PostgreSQL'],
+        ['AWS'],
+        ['テスト'],
+        ['Rust'],
+      ];
+      const make = (n, prefix) =>
+        Array.from({ length: n }, (_, i) => ({
+          title: `${prefix}サンプル書籍タイトル ${i + 1}${i % 3 === 0 ? '：長めのサブタイトルが入る場合の折り返し確認' : ''}`,
+          author: `著者 ${String.fromCharCode(65 + i)}`,
+          color: colors[i % colors.length],
+          tags: tagsPool[i % tagsPool.length],
+          comment:
+            i % 2 === 0
+              ? 'ひと言感想のダミーです。要点が短くまとまっていて読みやすく、実務ですぐに試せる内容が多かった。手元に置いておきたい一冊。'
+              : '',
+        }));
+      const data = {
+        recent: make(5, ''),
+        recommended: make(8, 'おすすめ '),
+      };
+
+      let tab = 'recent';
+      const render = () => {
+        const state = document.getElementById('state').value;
+        const list = document.getElementById('list');
+        const books = state === 'empty' ? [] : data[tab];
+        if (books.length === 0) {
+          list.innerHTML = `<p class="empty">${tab === 'recent' ? '登録された書籍はまだありません。' : 'おすすめ書籍はまだありません。'}</p>`;
+          return;
+        }
+        list.innerHTML =
+          '<div class="list">' +
+          books
+            .map((b, i) => {
+              const noCover = state === 'nocover' && i % 2 === 1;
+              const cover = noCover
+                ? `<div class="cover none">${b.title}</div>`
+                : `<div class="cover img" style="background-color:${b.color}">表紙画像</div>`;
+              return `<article class="book">
+                <div class="cover-wrap">${cover}</div>
+                <div class="body">
+                  <h3>${b.title}</h3>
+                  <p class="author">${b.author}</p>
+                  <span class="rule"></span>
+                  ${b.comment ? `<p class="comment">${b.comment}</p>` : ''}
+                  <div class="tags">${b.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+                </div>
+              </article>`;
+            })
+            .join('') +
+          '</div>';
+        // スクロールでふわっと表示
+        const io = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('shown');
+                io.unobserve(e.target);
+              }
+            }),
+          { threshold: 0.15 }
+        );
+        list.querySelectorAll('.book').forEach((el) => io.observe(el));
+      };
+
+      document.querySelectorAll('.tab').forEach((el) =>
+        el.addEventListener('click', () => {
+          tab = el.dataset.tab;
+          document
+            .querySelectorAll('.tab')
+            .forEach((t) => t.setAttribute('aria-selected', String(t === el)));
+          render();
+        })
+      );
+      document.getElementById('state').addEventListener('change', render);
+      document.getElementById('mobile').addEventListener('change', (e) => {
+        document
+          .getElementById('frame')
+          .classList.toggle('mobile', e.target.checked);
+      });
+      render();
+    </script>
   </body>
 </html>

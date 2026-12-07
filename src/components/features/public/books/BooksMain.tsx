@@ -39,13 +39,10 @@ function BooksMain({ recent, recommended }: Props) {
 
   return (
     <div className="min-h-[70vh] w-full max-w-[880px] mx-auto flex flex-col">
-      <h1 className="text-2xl lg:text-4xl font-bold text-center font-sub-logo">
-        Books
-      </h1>
       <div
         role="tablist"
         aria-label="書籍の一覧"
-        className="flex justify-center gap-8 mt-8 mb-10 border-b border-gray-200"
+        className="flex justify-center gap-8 mb-10 border-b border-gray-200"
       >
         {TABS.map((tab) => {
           const selected = tab.key === activeTab;

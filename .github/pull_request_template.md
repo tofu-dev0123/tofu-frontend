@@ -16,13 +16,13 @@ Closes #<!-- Issue 番号 -->
 
 ## テスト
 
-- [ ] `scripts/check.sh`（lint + type + prettier --check + vitest）通過
+- [ ] `./scripts/check`（lint + type + prettier --check + vitest）通過
 - [ ] UI の目視確認（UI 変更ありの場合）
 <!-- 追加・修正した UT、目視確認した画面・画面幅 -->
 
 ## レビュー結果
 
-<!-- code-reviewer agent の指摘と対応状況 -->
+<!-- reviewer の指摘と対応状況 -->
 
 ## 未対応事項
 

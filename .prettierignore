@@ -2,3 +2,14 @@
 out
 build
 node_modules
+
+# conventions の生成物（整形するとドリフトになる）
+.claude/.synced.json
+.claude/rules/shared/
+.claude/skills/feature/
+.claude/skills/bugfix/
+.claude/skills/implement/
+.claude/skills/release/
+.claude/agents/reviewer.md
+.claude/settings.json
+.github/ISSUE_TEMPLATE/

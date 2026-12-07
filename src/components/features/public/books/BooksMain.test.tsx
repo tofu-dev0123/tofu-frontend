@@ -69,6 +69,19 @@ describe('BooksMain', () => {
     expect(screen.queryByText('最近の本1')).not.toBeInTheDocument();
   });
 
+  it('右矢印キーで隣のタブへ選択とフォーカスが移る', async () => {
+    const user = userEvent.setup();
+    render(<BooksMain recent={recent} recommended={recommended} />);
+
+    await user.click(screen.getByRole('tab', { name: '最近読んだ書籍' }));
+    await user.keyboard('{ArrowRight}');
+
+    const recommendedTab = screen.getByRole('tab', { name: 'おすすめ書籍' });
+    expect(recommendedTab).toHaveAttribute('aria-selected', 'true');
+    expect(recommendedTab).toHaveFocus();
+    expect(screen.getByText('おすすめの本')).toBeInTheDocument();
+  });
+
   it('最近読んだ書籍が0件なら空表示を出す', () => {
     render(<BooksMain recent={[]} recommended={recommended} />);
 

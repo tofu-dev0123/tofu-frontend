@@ -26,6 +26,17 @@ function BooksMain({ recent, recommended }: Props) {
   const books = { recent, recommended };
   const current = TABS.find((tab) => tab.key === activeTab) ?? TABS[0];
 
+  // WAI-ARIA のタブの作法: 左右の矢印キーで隣のタブへ移り、選択とフォーカスを移す
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const index = TABS.findIndex((tab) => tab.key === activeTab);
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const next = TABS[(index + step + TABS.length) % TABS.length];
+    setActiveTab(next.key);
+    document.getElementById(`books-tab-${next.key}`)?.focus();
+  };
+
   return (
     <div className="min-h-[70vh] w-full max-w-[880px] mx-auto flex flex-col">
       <h1 className="text-2xl lg:text-4xl font-bold text-center font-sub-logo">
@@ -46,7 +57,9 @@ function BooksMain({ recent, recommended }: Props) {
               id={`books-tab-${tab.key}`}
               aria-selected={selected}
               aria-controls="books-panel"
+              tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.key)}
+              onKeyDown={handleKeyDown}
               className={`-mb-px cursor-pointer border-b-2 px-1 py-2 text-sm font-sub-logo tracking-[0.02em] transition-colors duration-200 ${
                 selected
                   ? 'border-[#252525] font-bold text-[#252525]'

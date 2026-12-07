@@ -11,15 +11,15 @@
 
 ## コマンド
 
-| 用途         | コマンド           |
-| ------------ | ------------------ |
-| 開発サーバ   | `npm run dev`      |
-| ビルド       | `npm run build`    |
-| Lint         | `npm run lint`     |
-| フォーマット | `npm run format`   |
-| 型チェック   | `npm run type`     |
-| テスト       | `npm test`         |
-| 一括チェック | `scripts/check.sh` |
+| 用途         | コマンド          |
+| ------------ | ----------------- |
+| 開発サーバ   | `npm run dev`     |
+| ビルド       | `npm run build`   |
+| Lint         | `npm run lint`    |
+| フォーマット | `npm run format`  |
+| 型チェック   | `npm run type`    |
+| テスト       | `npm test`        |
+| 一括チェック | `./scripts/check` |
 
 ## コーディング規約
 
@@ -48,9 +48,4 @@ Vitest + Testing Library。方針・テスト設計の形式は @.claude/rules/t
 
 ## 開発フロー
 
-Issue 駆動（`/feature` `/bugfix` → `/implement` → `/cleanup`）。詳細は @.claude/rules/dev-flow.md を参照。
-
-## ブランチ・コミット
-
-- `develop` 起点で `feature/issue#<番号>` を切る
-- コミットメッセージに `Co-Authored-By` 行は付けない
+Issue 駆動（`/feature` `/bugfix` → `/implement` → `/cleanup`）。流れ・ラベル・ブランチ名・コミットは `.claude/rules/shared/issue-driven.md`、ブランチ運用・リリースは `.claude/rules/shared/branch-flow.md`、リポジトリ固有の補足は @.claude/rules/dev-flow.md を参照。

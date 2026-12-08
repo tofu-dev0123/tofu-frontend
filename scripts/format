@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# 編集したファイルを整形する。.claude/hooks/run-format.sh が PostToolUse で呼ぶ。
+# 引数: リポジトリ直下からの相対パス 1 つ。prettier が扱えない形式・.prettierignore の対象は何もしない。
+set -euo pipefail
+
+npx prettier --write --ignore-unknown "$1"

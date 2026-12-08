@@ -1,18 +1,23 @@
 ---
 name: cleanup
-description: PR マージ後の後片付けを行うスキル。Issue 番号を受け取り、PR のマージと Issue のクローズを確認し、作業ブランチの削除・develop の同期・status ラベルの除去を行う。「マージした」「後片付け」「/cleanup N」「ブランチを消して」などと言われたときは必ずこのスキルを使う。
+description: PR マージ後の後片付けを行うスキル。Issue 番号を受け取り、PR のマージと Issue のクローズを確認し、作業ブランチの削除・develop の同期を行う。「マージした」「後片付け」「/cleanup N」「ブランチを消して」などと言われたときは必ずこのスキルを使う。
 argument-hint: <Issue番号>
 ---
 
 Issue `#$ARGUMENTS` のマージ後処理を行う。
-フロー全体は `.claude/rules/dev-flow.md` を参照。
+ブランチ名は `.claude/rules/shared/issue-driven.md` のラベルとブランチの対応に従う。
 
 ## 1. 状態の確認
 
 ```bash
-BRANCH="feature/issue#<番号>"
-gh pr list --head "$BRANCH" --state all --json number,state,mergedAt,url
 gh issue view <番号> --json state,labels
+```
+
+- Issue の種類のラベル（`feature`・`bug`・`docs`・`refactor`・`chore`）から作業ブランチ名を決める（例: `chore` → `chore/issue#<番号>`）
+
+```bash
+BRANCH="<作業ブランチ名>"
+gh pr list --head "$BRANCH" --state all --json number,state,mergedAt,url
 git status --porcelain
 ```
 
@@ -27,12 +32,6 @@ git status --porcelain
 
   ```bash
   gh issue close <番号> --comment "<PR URL> のマージにより完了"
-  ```
-
-- `status:in-progress` / `status:review` ラベルが残っていれば除去する
-
-  ```bash
-  gh issue edit <番号> --remove-label "status:in-progress" --remove-label "status:review"
   ```
 
 ## 3. ブランチ削除と develop 同期

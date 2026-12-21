@@ -56,8 +56,8 @@ describe('Search', () => {
   });
 
   it('# を含むキーワードをエンコードして遷移する', async () => {
-    await searchWith('c#');
-    expect(push).toHaveBeenCalledWith('/blogs?keyword=c%23');
+    await searchWith('C#');
+    expect(push).toHaveBeenCalledWith('/blogs?keyword=C%23');
   });
 
   it('% を含むキーワードをエンコードして遷移する', async () => {
@@ -66,15 +66,15 @@ describe('Search', () => {
   });
 
   it('日本語のキーワードをエンコードして遷移する', async () => {
-    await searchWith('検索');
+    await searchWith('日本語');
     expect(push).toHaveBeenCalledWith(
-      `/blogs?keyword=${encodeURIComponent('検索')}`
+      '/blogs?keyword=%E6%97%A5%E6%9C%AC%E8%AA%9E'
     );
   });
 
   it('前後の空白を除いたキーワードで遷移する', async () => {
-    await searchWith('  abc  ');
-    expect(push).toHaveBeenCalledWith('/blogs?keyword=abc');
+    await searchWith('  react  ');
+    expect(push).toHaveBeenCalledWith('/blogs?keyword=react');
   });
 
   it('絞り込み中に空のまま Enter を押すと全件に戻る', async () => {

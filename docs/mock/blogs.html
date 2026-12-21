@@ -407,6 +407,7 @@
       });
       q.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        e.preventDefault();
         q.value = current ?? '';
         clear.hidden = q.value === '';
         q.blur();

@@ -28,6 +28,8 @@ export default function Search({ keyword }: Props) {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Escape') return;
+    // search 型の入力欄は Esc で中身を消す既定の動きがあるため止める
+    e.preventDefault();
     setValue(current);
     e.currentTarget.blur();
   };

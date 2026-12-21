@@ -5,10 +5,9 @@ import { formatDate } from '@/lib/utils/dateFormat';
 
 interface BlogProps {
   blog: Post;
-  index: number;
 }
 
-function Blog({ blog, index }: BlogProps) {
+function Blog({ blog }: BlogProps) {
   return (
     <Link
       href={`/blogs/${blog.slug}`}
@@ -23,9 +22,7 @@ function Blog({ blog, index }: BlogProps) {
           className="lg:object-contain object-cover lg:rounded-none rounded-md lg:border-0 border border-black/10"
         />
       </div>
-      <div
-        className={`h-full w-full flex flex-col gap-1 border-b border-black/10 lg:py-6 py-2 ${index === 0 ? 'border-t' : ''}`}
-      >
+      <div className="h-full w-full flex flex-col gap-1 border-b border-black/10 lg:py-6 py-2">
         <div className="font-sub-logo font-semibold tracking-[0.05em] py-2">
           {blog.title}
         </div>

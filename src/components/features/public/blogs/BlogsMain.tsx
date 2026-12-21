@@ -35,9 +35,9 @@ function BlogsMain({
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto py-4">
-          {blogsList.map((blog, index) => (
+          {blogsList.map((blog) => (
             <div key={blog.post_id}>
-              <Blog blog={blog} index={index} />
+              <Blog blog={blog} />
             </div>
           ))}
           {totalPages > 1 && (

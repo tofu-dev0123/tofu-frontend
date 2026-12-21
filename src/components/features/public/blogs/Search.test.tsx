@@ -10,18 +10,16 @@ vi.mock('next/navigation', () => ({
 
 const push = vi.fn();
 
-const openSearch = async () => {
+const setup = (keyword: string | null = null) => {
   const user = userEvent.setup();
-  render(<Search />);
-  await user.click(screen.getByRole('button', { name: '検索を開く' }));
-  // 開くアニメーションで入力欄が display: none から表示されるまで待つ
-  await screen.findByRole('textbox', { name: '記事を検索' });
-  return user;
+  render(<Search keyword={keyword} />);
+  const textbox = screen.getByRole('searchbox', { name: '記事を検索' });
+  return { user, textbox };
 };
 
-const searchWith = async (input: string) => {
-  const user = await openSearch();
-  const textbox = screen.getByRole('textbox', { name: '記事を検索' });
+const searchWith = async (input: string, keyword: string | null = null) => {
+  const { user, textbox } = setup(keyword);
+  await user.clear(textbox);
   if (input) await user.type(textbox, input);
   await user.type(textbox, '{Enter}');
 };
@@ -37,71 +35,19 @@ describe('Search', () => {
     vi.clearAllMocks();
   });
 
-  it('初期状態では開閉トグルが閉じたボタンとして表示される', () => {
-    render(<Search />);
-    expect(screen.getByRole('button', { name: '検索を開く' })).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+  it('検索欄が最初から表示されている', () => {
+    const { textbox } = setup();
+    expect(textbox).toBeInTheDocument();
   });
 
-  it('開閉トグルをクリックすると開き、名前が「検索を閉じる」になる', async () => {
-    await openSearch();
-    expect(
-      screen.getByRole('button', { name: '検索を閉じる' })
-    ).toHaveAttribute('aria-expanded', 'true');
+  it('URL のキーワードが最初から入っている', () => {
+    const { textbox } = setup('Next.js');
+    expect(textbox).toHaveValue('Next.js');
   });
 
-  it('開いた状態で開閉トグルをクリックすると閉じる', async () => {
-    const user = await openSearch();
-    await user.click(screen.getByRole('button', { name: '検索を閉じる' }));
-    expect(screen.getByRole('button', { name: '検索を開く' })).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
-  });
-
-  it('Tab でフォーカスして Enter で開ける', async () => {
-    const user = userEvent.setup();
-    render(<Search />);
-    await user.tab();
-    await user.keyboard('{Enter}');
-    expect(
-      screen.getByRole('button', { name: '検索を閉じる' })
-    ).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('Tab でフォーカスして Space で開ける', async () => {
-    const user = userEvent.setup();
-    render(<Search />);
-    await user.tab();
-    await user.keyboard(' ');
-    expect(
-      screen.getByRole('button', { name: '検索を閉じる' })
-    ).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('入力欄に「記事を検索」という名前が付いている', async () => {
-    await openSearch();
-    expect(
-      screen.getByRole('textbox', { name: '記事を検索' })
-    ).toBeInTheDocument();
-  });
-
-  it('検索ボタンのクリックで遷移する', async () => {
-    const user = await openSearch();
-    await user.type(
-      screen.getByRole('textbox', { name: '記事を検索' }),
-      'react'
-    );
-    await user.click(screen.getByRole('button', { name: '検索' }));
-    expect(push).toHaveBeenCalledWith('/blogs?keyword=react');
-  });
-
-  it('検索ボタンでもキーワードが空なら遷移しない', async () => {
-    const user = await openSearch();
-    await user.click(screen.getByRole('button', { name: '検索' }));
-    expect(push).not.toHaveBeenCalled();
+  it('キーワードを入力して Enter で遷移する', async () => {
+    await searchWith('abc');
+    expect(push).toHaveBeenCalledWith('/blogs?keyword=abc');
   });
 
   it('& を含むキーワードをエンコードして遷移する', async () => {
@@ -110,8 +56,8 @@ describe('Search', () => {
   });
 
   it('# を含むキーワードをエンコードして遷移する', async () => {
-    await searchWith('C#');
-    expect(push).toHaveBeenCalledWith('/blogs?keyword=C%23');
+    await searchWith('c#');
+    expect(push).toHaveBeenCalledWith('/blogs?keyword=c%23');
   });
 
   it('% を含むキーワードをエンコードして遷移する', async () => {
@@ -120,24 +66,65 @@ describe('Search', () => {
   });
 
   it('日本語のキーワードをエンコードして遷移する', async () => {
-    await searchWith('日本語');
+    await searchWith('検索');
     expect(push).toHaveBeenCalledWith(
-      '/blogs?keyword=%E6%97%A5%E6%9C%AC%E8%AA%9E'
+      `/blogs?keyword=${encodeURIComponent('検索')}`
     );
   });
 
   it('前後の空白を除いたキーワードで遷移する', async () => {
-    await searchWith('  react  ');
-    expect(push).toHaveBeenCalledWith('/blogs?keyword=react');
+    await searchWith('  abc  ');
+    expect(push).toHaveBeenCalledWith('/blogs?keyword=abc');
   });
 
-  it('空のときは遷移しない', async () => {
+  it('絞り込み中に空のまま Enter を押すと全件に戻る', async () => {
+    await searchWith('', 'abc');
+    expect(push).toHaveBeenCalledWith('/blogs');
+  });
+
+  it('絞り込み中に空白だけで Enter を押すと全件に戻る', async () => {
+    await searchWith('   ', 'abc');
+    expect(push).toHaveBeenCalledWith('/blogs');
+  });
+
+  it('キーワードなしで空のまま Enter を押しても遷移しない', async () => {
     await searchWith('');
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('空白だけのときは遷移しない', async () => {
-    await searchWith('   ');
+  it('今と同じキーワードで Enter を押しても遷移しない', async () => {
+    await searchWith('abc', 'abc');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('入力が空のときは消すボタンが出ない', () => {
+    setup();
+    expect(
+      screen.queryByRole('button', { name: 'キーワードを消す' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('絞り込み中に消すボタンを押すと入力が空になり全件に戻る', async () => {
+    const { user, textbox } = setup('abc');
+    await user.click(screen.getByRole('button', { name: 'キーワードを消す' }));
+    expect(textbox).toHaveValue('');
+    expect(push).toHaveBeenCalledWith('/blogs');
+  });
+
+  it('絞り込みがなければ消すボタンは入力を空にするだけで遷移しない', async () => {
+    const { user, textbox } = setup();
+    await user.type(textbox, 'abc');
+    await user.click(screen.getByRole('button', { name: 'キーワードを消す' }));
+    expect(textbox).toHaveValue('');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('Esc で入力が URL のキーワードに戻りフォーカスが外れる', async () => {
+    const { user, textbox } = setup('abc');
+    await user.clear(textbox);
+    await user.type(textbox, 'xyz{Escape}');
+    expect(textbox).toHaveValue('abc');
+    expect(textbox).not.toHaveFocus();
     expect(push).not.toHaveBeenCalled();
   });
 });

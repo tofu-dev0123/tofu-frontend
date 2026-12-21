@@ -1,101 +1,92 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import Image from 'next/image';
-import searchIcon from '@/assets/images/search-icon.png';
-import cancelIcon from '@/assets/images/cancel-icon.png';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function Search() {
+type Props = {
+  keyword: string | null;
+};
+
+const buildUrl = (keyword: string) =>
+  keyword ? `/blogs?${new URLSearchParams({ keyword }).toString()}` : '/blogs';
+
+export default function Search({ keyword }: Props) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const current = keyword ?? '';
+  const [value, setValue] = useState(current);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [keyword, setKeyword] = useState('');
-
-  const handleClick = () => {
-    setIsOpen(!isOpen);
+  const navigate = (next: string) => {
+    if (next === current) return;
+    router.push(buildUrl(next));
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setKeyword(e.target.value);
-  };
-
-  const handleSearch = () => {
-    const trimmed = keyword.trim();
-    if (!trimmed) return;
-    const params = new URLSearchParams({ keyword: trimmed });
-    router.push(`/blogs?${params.toString()}`);
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    navigate(value.trim());
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
+    if (e.key !== 'Escape') return;
+    setValue(current);
+    e.currentTarget.blur();
+  };
+
+  const handleClear = () => {
+    setValue('');
+    inputRef.current?.focus();
+    navigate('');
   };
 
   return (
-    <div className="w-full h-10">
-      <motion.div
-        initial={{ width: 40 }}
-        animate={{ width: isOpen ? 300 : 40 }}
-        transition={{ duration: 0.5, ease: 'easeInOut' }}
-        className="h-full rounded-full border border-black/10 flex items-center justify-end"
+    <form
+      role="search"
+      onSubmit={handleSubmit}
+      className="flex items-center gap-2 lg:w-70 w-full h-9 px-3 rounded-lg bg-neutral-100 transition-all duration-200 focus-within:bg-white focus-within:ring-1 focus-within:ring-black/25"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        aria-hidden="true"
+        className="w-4 h-4 shrink-0 text-gray-500"
       >
-        <motion.div
-          className="w-full items-center justify-start gap-2"
-          initial={{
-            opacity: 0,
-            width: 0,
-            display: 'none',
-          }}
-          animate={{
-            opacity: isOpen ? 1 : 0,
-            width: isOpen ? 260 : 0,
-            display: isOpen ? 'flex' : 'none',
-          }}
-          transition={{ duration: 0.5, ease: 'easeInOut' }}
-        >
-          <button
-            type="button"
-            aria-label="検索"
-            className="ml-2 flex items-center"
-            onClick={handleSearch}
-          >
-            <Image
-              src={searchIcon}
-              alt=""
-              width={14}
-              height={14}
-              className="opacity-50 hover:opacity-100 cursor-pointer transition-all duration-300"
-            />
-          </button>
-          <input
-            type="text"
-            placeholder="Search"
-            aria-label="記事を検索"
-            className="h-full flex-1 text-sm outline-none border-none"
-            value={keyword}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-          />
-        </motion.div>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        ref={inputRef}
+        type="search"
+        placeholder="記事を検索"
+        aria-label="記事を検索"
+        autoComplete="off"
+        className="flex-1 min-w-0 h-full bg-transparent text-sm outline-none border-none placeholder:text-gray-400 [&::-webkit-search-cancel-button]:hidden"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+      {value && (
         <button
           type="button"
-          aria-label={isOpen ? '検索を閉じる' : '検索を開く'}
-          aria-expanded={isOpen}
-          className="w-5 h-5 flex items-center justify-center m-2"
-          onClick={handleClick}
+          aria-label="キーワードを消す"
+          className="flex items-center justify-center text-gray-500 opacity-70 hover:opacity-100 cursor-pointer transition-opacity"
+          onClick={handleClear}
         >
-          <Image
-            src={isOpen ? cancelIcon : searchIcon}
-            alt=""
-            width={14}
-            height={14}
-            className="opacity-50 hover:opacity-100 cursor-pointer transition-all duration-300"
-          />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            aria-hidden="true"
+            className="w-3.5 h-3.5"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
         </button>
-      </motion.div>
-    </div>
+      )}
+    </form>
   );
 }
